@@ -21,6 +21,7 @@ import com.xpdustry.imperium.common.time.TimeRenderer
 import com.xpdustry.imperium.common.user.User
 import com.xpdustry.imperium.common.user.UserManager
 import java.awt.Color
+import kotlin.time.Duration
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
 
 @Inject
@@ -64,7 +65,16 @@ class PunishmentListener(
                                 title = "Punishment"
                                 field("Target", user.toLastNameWithId())
                                 field("Type", punishment.type.toString())
-                                field("Duration", renderer.renderDuration(punishment.duration))
+                                field(
+                                    "Duration",
+                                    if (
+                                        punishment.type == Punishment.Type.KICK && punishment.duration == Duration.ZERO
+                                    ) {
+                                        "None"
+                                    } else {
+                                        renderer.renderDuration(punishment.duration)
+                                    },
+                                )
                                 if (server != config.server.name) field("Server", server)
                                 field("Reason", punishment.reason, false)
 

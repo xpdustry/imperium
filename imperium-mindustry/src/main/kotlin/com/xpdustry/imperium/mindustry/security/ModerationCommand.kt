@@ -6,6 +6,7 @@ import com.xpdustry.imperium.common.account.Rank
 import com.xpdustry.imperium.common.application.ImperiumApplication
 import com.xpdustry.imperium.common.command.ImperiumCommand
 import com.xpdustry.imperium.common.config.ImperiumConfig
+import com.xpdustry.imperium.common.config.MessengerConfig
 import com.xpdustry.imperium.common.database.IdentifierCodec
 import com.xpdustry.imperium.common.database.tryDecode
 import com.xpdustry.imperium.common.dependency.Inject
@@ -15,7 +16,11 @@ import com.xpdustry.imperium.common.security.PunishmentManager
 import com.xpdustry.imperium.common.user.UserManager
 import com.xpdustry.imperium.mindustry.command.annotation.ClientSide
 import com.xpdustry.imperium.mindustry.command.annotation.ServerSide
+import com.xpdustry.imperium.mindustry.misc.asAudience
 import com.xpdustry.imperium.mindustry.misc.identity
+import com.xpdustry.imperium.mindustry.misc.runMindustryThread
+import com.xpdustry.imperium.mindustry.translation.punishment_message_simple
+import java.time.Duration as JavaDuration
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -83,6 +88,9 @@ class ModerationCommand(
         duration: Duration,
     ) {
         val id = punishments.punish(sender.identity, users.getByIdentity(player.identity).id, reason, type, duration)
+        if (type == Punishment.Type.KICK && config.messenger == MessengerConfig.Noop) {
+            runMindustryThread { player.asAudience.kick(punishment_message_simple(type, reason), JavaDuration.ZERO) }
+        }
         sender.reply("$verb user ${player.coloredName()}[white] (${codec.encode(id)}).")
     }
 
