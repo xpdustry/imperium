@@ -107,7 +107,9 @@ class SimplePunishmentManager(
         duration: Duration,
         metadata: Punishment.Metadata,
     ): Int {
-        val latest = findAllByUser(user).filter { !it.expired && it.type == type }.maxByOrNull { it.duration }
+        val latest =
+            if (type == Punishment.Type.KICK) null
+            else findAllByUser(user).filter { !it.expired && it.type == type }.maxByOrNull { it.duration }
         val identifier: Int
         if (latest != null) {
             provider.newSuspendTransaction {
