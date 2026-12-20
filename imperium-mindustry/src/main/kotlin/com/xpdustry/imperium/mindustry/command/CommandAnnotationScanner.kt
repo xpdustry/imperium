@@ -23,7 +23,6 @@ import com.xpdustry.imperium.mindustry.command.annotation.ServerSide
 import com.xpdustry.imperium.mindustry.misc.runMindustryThread
 import io.leangen.geantyref.TypeToken
 import java.util.Optional
-import java.util.concurrent.CompletableFuture
 import kotlin.jvm.optionals.getOrNull
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
@@ -44,12 +43,16 @@ import mindustry.server.ServerControl
 import org.incendo.cloud.SenderMapper
 import org.incendo.cloud.component.TypedCommandComponent
 import org.incendo.cloud.context.CommandContext
+import org.incendo.cloud.context.CommandInput
 import org.incendo.cloud.description.Description
 import org.incendo.cloud.execution.CommandExecutionHandler
 import org.incendo.cloud.execution.ExecutionCoordinator
+import org.incendo.cloud.parser.ArgumentParseResult
+import org.incendo.cloud.parser.ArgumentParser
 import org.incendo.cloud.parser.ParserDescriptor
 import org.incendo.cloud.parser.flag.CommandFlag
 import org.incendo.cloud.parser.standard.DurationParser
+import org.incendo.cloud.parser.standard.DurationParser.DurationParseException
 import org.incendo.cloud.permission.Permission
 import org.incendo.cloud.setting.ManagerSetting
 
@@ -275,9 +278,22 @@ class CommandAnnotationScanner(
 
     @Suppress("FunctionName")
     private fun KotlinDurationParser(): ParserDescriptor<CommandSender, KotlinDuration> {
-        val parser = DurationParser.durationParser<CommandSender>()
-        return parser.mapSuccess(KotlinDuration::class.java) { _, result ->
-            CompletableFuture.completedFuture(result.toKotlinDuration())
-        }
+        val duration = Regex("(?:[1-9][0-9]*[dhms])+")
+        val delegate = DurationParser<CommandSender>()
+        val parser =
+            object : ArgumentParser<CommandSender, KotlinDuration> {
+                override fun parse(
+                    context: CommandContext<CommandSender>,
+                    input: CommandInput,
+                ): ArgumentParseResult<KotlinDuration> {
+                    val token = input.peekString()
+                    if (!duration.matches(token))
+                        return ArgumentParseResult.failure(DurationParseException(token, context))
+                    return delegate.parse(context, input).mapSuccess { it.toKotlinDuration() }
+                }
+
+                override fun suggestionProvider() = delegate.suggestionProvider()
+            }
+        return ParserDescriptor.of(parser, KotlinDuration::class.java)
     }
 }
