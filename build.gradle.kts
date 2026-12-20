@@ -149,7 +149,7 @@ project(":imperium-common") {
         "api"("com.sksamuel.hoplite:hoplite-core:3.0.0.RC3")
         "api"("com.sksamuel.hoplite:hoplite-yaml:3.0.0.RC3")
         "api"("com.squareup.okhttp3:okhttp:5.5.0")
-        "api"("com.github.ben-manes.caffeine:caffeine:3.2.4")
+        "api"("com.github.ben-manes.caffeine:caffeine:3.3.1")
 
         "api"("org.jetbrains.exposed:exposed-core:1.3.1")
         "api"("org.jetbrains.exposed:exposed-jdbc:1.3.1")
