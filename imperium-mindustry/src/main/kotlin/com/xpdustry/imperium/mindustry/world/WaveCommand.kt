@@ -77,8 +77,7 @@ class WaveCommand(afk: AfkManager, plugin: MindustryPlugin, @Named(IMPERIUM_SCOP
     }
 
     @ImperiumCommand(["wave", "skip"], Rank.EVERYONE)
-    // Players have requested ways to skip waves in survival, Is that a good idea?
-    @Scope(MindustryGamemode.TOWER_DEFENSE)
+    @Scope(MindustryGamemode.TOWER_DEFENSE, MindustryGamemode.SURVIVAL)
     @ClientSide
     fun onWaveSkip(sender: CommandSender) {
         waveSkipInterface.create(sender.player).show()
